@@ -27,12 +27,14 @@ class Paddle:
 
 def rebound_players_racket(player, ball):
     if ball.rect.colliderect(player.rect) and ball.x_speed > 0:
+        ball.shine = 30
         ball.x_speed = -(abs(ball.x_speed) + 0.25)
         ball.y_speed = round((ball.rect.centery - player.rect.centery) / 15)
 
 
 def rebound_opponent_racket(opponent, ball):
     if ball.rect.colliderect(opponent.rect) and ball.x_speed < 0:
+        ball.shine = 30
         ball.x_speed = abs(ball.x_speed) + 0.25
         ball.y_speed = round((ball.rect.centery - opponent.rect.centery) / 15)
 

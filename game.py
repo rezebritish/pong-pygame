@@ -1,4 +1,4 @@
-import sys, random
+import sys
 from ball import*
 from paddle import*
 from settings import*
@@ -16,13 +16,16 @@ class Game:
         self.ball = Ball()
         self.player_score = 0
         self.opponent_score = 0
+        self.winner = None
 
         self.cc_img = pygame.image.load("CC.png").convert_alpha()
         self.cc_img = pygame.transform.scale(self.cc_img, (130, 128))
-        self.cc_img_left = pygame.transform.flip(self.cc_img, True, False)
+
+        self.lelouch_img = pygame.image.load("lelouch.png").convert_alpha()
+        self.lelouch_img = pygame.transform.scale(self.lelouch_img, (130, 128))
 
         self.player = Paddle(WIDTH - 140, player_speed, self.cc_img)
-        self.opponent = Paddle(10, opponent_speed, self.cc_img_left)
+        self.opponent = Paddle(10, opponent_speed, self.lelouch_img)
 
         self.bg = pygame.Surface((WIDTH, HEIGHT))
         for y in range(HEIGHT):
@@ -39,14 +42,17 @@ class Game:
 
 
     def update(self):
+        if self.winner is not None:
+            return
         keys_pressed = pygame.key.get_pressed()
         self.player.move_player(keys_pressed)
         self.opponent.move_opponent(self.ball.rect)
         self.ball.update()
-        self.player_score = goal_player(self.ball, self.player_score)
-        self.opponent_score = goal_opponent(self.ball, self.opponent_score)
+        self.goal_player()
+        self.goal_opponent()
         rebound_players_racket(self.player, self.ball)
         rebound_opponent_racket(self.opponent, self.ball)
+        self.check_winner()
 
 
     def draw(self):
@@ -58,11 +64,14 @@ class Game:
         self.player.draw(self.screen)
         self.opponent.draw(self.screen)
         self.ball.draw(self.screen)
-        player_score_text = self.font.render(str(self.player_score), True, (160, 70, 230))
-        opponent_score_text = self.font.render(str(self.opponent_score), True, (170, 235, 150))
+        player_score_text = self.font.render(str(self.player_score), True, (170, 235, 150))
+        opponent_score_text = self.font.render(str(self.opponent_score), True, (160, 70, 230))
         self.screen.blit(player_score_text, player_score_text.get_rect(center=(WIDTH / 2 + 50, 80)))
         self.screen.blit(opponent_score_text, opponent_score_text.get_rect(center=(WIDTH / 2 - 50, 80)))
 
+        if self.winner is not None:
+            text = self.font.render(f"{self.winner} wins!", True, (255, 235, 160))
+            self.screen.blit(text, text.get_rect(center=(WIDTH / 2, HEIGHT / 2)))
 
     def run(self):
         while True:
@@ -73,27 +82,19 @@ class Game:
             self.clock.tick(FPS)
 
 
+    def goal_player(self):
+        if self.ball.rect.x <= 0:
+           self.player_score += 1
+           self.ball.reset()
 
 
-def goal_player(ball, player_score):
-    if ball.rect.x <= 0:
-        player_score += 1
-        ball.rect.center = (WIDTH / 2, HEIGHT / 2)
-        ball.x_speed, ball.y_speed = random.choice([-3, 3]), random.choice([-3, 3])
+    def goal_opponent(self):
+        if self.ball.rect.x >= WIDTH:
+           self.opponent_score += 1
+           self.ball.reset()
 
-    return player_score
-
-
-def goal_opponent(ball, opponent_score):
-    if ball.rect.x >= WIDTH:
-        opponent_score += 1
-        ball.rect.center = (WIDTH / 2, HEIGHT / 2)
-        ball.x_speed, ball.y_speed = random.choice([-3, 3]), random.choice([-3, 3])
-
-    return opponent_score
-
-
-
-
-
-
+    def check_winner(self):
+        if self.player_score >= WIN_SCORE:
+            self.winner = "C.C"
+        if self.opponent_score >= WIN_SCORE:
+            self.winner = "Lelouch"
