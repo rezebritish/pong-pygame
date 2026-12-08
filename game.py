@@ -1,8 +1,7 @@
-import sys
+import sys,pygame
 from ball import*
 from paddle import*
 from settings import*
-
 
 
 class Game:
@@ -13,7 +12,7 @@ class Game:
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Paddle!")
         self.clock = pygame.time.Clock()
-        self.ball = Ball()
+        self.balls = [Ball(1), Ball(-1)]
         self.player_score = 0
         self.opponent_score = 0
         self.winner = None
@@ -46,12 +45,14 @@ class Game:
             return
         keys_pressed = pygame.key.get_pressed()
         self.player.move_player(keys_pressed)
-        self.opponent.move_opponent(self.ball.rect)
-        self.ball.update()
-        self.goal_player()
-        self.goal_opponent()
-        rebound_players_racket(self.player, self.ball)
-        rebound_opponent_racket(self.opponent, self.ball)
+        target = min(self.balls, key=lambda b: b.rect.x)
+        self.opponent.move_opponent(target.rect)
+        for ball in self.balls:
+            ball.update()
+            rebound_players_racket(self.player, ball)
+            rebound_opponent_racket(self.opponent, ball)
+            self.goal_player(ball)
+            self.goal_opponent(ball)
         self.check_winner()
 
 
@@ -63,7 +64,9 @@ class Game:
 
         self.player.draw(self.screen)
         self.opponent.draw(self.screen)
-        self.ball.draw(self.screen)
+        if self.winner is None:
+            for ball in self.balls:
+                ball.draw(self.screen)
         player_score_text = self.font.render(str(self.player_score), True, (170, 235, 150))
         opponent_score_text = self.font.render(str(self.opponent_score), True, (160, 70, 230))
         self.screen.blit(player_score_text, player_score_text.get_rect(center=(WIDTH / 2 + 50, 80)))
@@ -82,16 +85,17 @@ class Game:
             self.clock.tick(FPS)
 
 
-    def goal_player(self):
-        if self.ball.rect.x <= 0:
+    def goal_player(self, ball):
+        if ball.rect.x <= 0:
            self.player_score += 1
-           self.ball.reset()
+           ball.reset()
 
 
-    def goal_opponent(self):
-        if self.ball.rect.x >= WIDTH:
+    def goal_opponent(self, ball):
+        if ball.rect.x >= WIDTH:
            self.opponent_score += 1
-           self.ball.reset()
+           ball.reset()
+
 
     def check_winner(self):
         if self.player_score >= WIN_SCORE:

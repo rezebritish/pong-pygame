@@ -14,11 +14,11 @@ class Paddle:
             self.rect.bottom += self.speed
         self.rect.clamp_ip(pygame.Rect(0, 0, WIDTH, HEIGHT))
 
-    def move_opponent(self, ball):
-        if self.rect.y < ball.y:
+    def move_opponent(self, ball_rect):
+        if self.rect.y < ball_rect.y:
             self.rect.y += self.speed
-        if self.rect.y > ball.y:
-            self.rect.y-= self.speed
+        if self.rect.y > ball_rect.y:
+            self.rect.y -= self.speed
         self.rect.clamp_ip(pygame.Rect(0, 0, WIDTH, HEIGHT))
 
     def draw(self, screen):

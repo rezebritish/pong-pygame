@@ -2,10 +2,10 @@ import pygame,random
 from settings import*
 
 class Ball:
-    def __init__(self):
+    def __init__(self, y_dir=1):
         self.rect = pygame.Rect(WIDTH / 2 - 10, HEIGHT / 2 - 10, 20, 20)
-        self.x_speed = x_speed
-        self.y_speed = y_speed
+        self.x_speed = random.choice([-x_speed, x_speed])
+        self.y_speed = y_speed * y_dir
         self.shine = 0
         self.trail = []
 
@@ -19,8 +19,8 @@ class Ball:
         if len(self.trail) > 12:
             self.trail.pop(0)
 
-        self.rect.x += self.x_speed * 2
-        self.rect.y += self.y_speed * 2
+        self.rect.x += self.x_speed * BALL_SCALE
+        self.rect.y += self.y_speed * BALL_SCALE
 
         if self.shine > 0:
             self.shine -= 1
@@ -49,6 +49,6 @@ class Ball:
 
     def reset(self):
         self.rect.center = (WIDTH / 2, HEIGHT / 2)
-        self.x_speed = random.choice([-3, 3])
-        self.y_speed = random.choice([-3, 3])
+        self.x_speed = random.choice([-x_speed, x_speed])
+        self.y_speed = random.choice([-y_speed, y_speed])
         self.trail.clear()
